@@ -1,0 +1,21 @@
+{
+  "_note": "Static reference rates to USD used only to display an indicative annual USD figure. Edit freely; never produced by a model.",
+  "as_of": "2026-12-01",
+  "to_usd": {
+    "USD": 1.0,
+    "EUR": 1.08,
+    "GBP": 1.27,
+    "CAD": 0.73,
+    "CHF": 1.12,
+    "AUD": 0.66,
+    "INR": 0.012,
+    "BRL": 0.19,
+    "XOF": 0.00165,
+    "MAD": 0.10,
+    "NGN": 0.00065,
+    "ZAR": 0.055,
+    "JPY": 0.0067,
+    "SGD": 0.74,
+    "PLN": 0.25
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "version": "synth-v1",
+  "prompt_version": "1",
+  "splits": {
+    "train": {
+      "n": 2400,
+      "lang": {
+        "en": 1805,
+        "fr": 595
+      },
+      "with_held_out_forms": 0,
+      "pay_stated": 1896,
+      "eligibility_stated": 2205,
+      "timezone_stated": 1269
+    },
+    "test": {
+      "n": 400,
+      "lang": {
+        "en": 295,
+        "fr": 105
+      },
+      "with_held_out_forms": 387,
+      "pay_stated": 302,
+      "eligibility_stated": 362,
+      "timezone_stated": 225
+    }
+  }
+}

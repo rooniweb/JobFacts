@@ -1,0 +1,394 @@
+{
+  "engine": "rules",
+  "model_id": "rules-v1",
+  "dataset": "synth-v1/test",
+  "n": 400,
+  "git_commit": null,
+  "created_at": "2026-12-09T00:08:30+00:00",
+  "metrics": {
+    "valid_json": 1.0,
+    "field_accuracy": {
+      "pay": 0.5825,
+      "employment_type": 0.77,
+      "remote": 0.9375,
+      "eligibility": 0.6425,
+      "timezone": 0.985,
+      "seniority": 1.0,
+      "languages": 0.5875,
+      "visa_sponsorship": 0.965
+    },
+    "pay_annual_usd_accuracy": 0.5825,
+    "eligibility_f1": 0.714,
+    "eligibility_verdict_accuracy": 0.6885,
+    "all_correct": 0.14,
+    "latency_ms": {
+      "p50": 0.51,
+      "p95": 0.76,
+      "mean": 0.5
+    },
+    "cost_per_1k_usd": 0.0
+  },
+  "groups": {
+    "held_out:False": {
+      "all_correct": 1.0,
+      "n": 13
+    },
+    "held_out:True": {
+      "all_correct": 0.1111,
+      "n": 387
+    },
+    "lang:en": {
+      "all_correct": 0.1559,
+      "n": 295
+    },
+    "lang:fr": {
+      "all_correct": 0.0952,
+      "n": 105
+    }
+  },
+  "field_by_form": {
+    "eligibility:held_out": {
+      "accuracy": 0.344,
+      "n": 218
+    },
+    "eligibility:seen": {
+      "accuracy": 1.0,
+      "n": 144
+    },
+    "employment_type:held_out": {
+      "accuracy": 0.4556,
+      "n": 169
+    },
+    "employment_type:seen": {
+      "accuracy": 1.0,
+      "n": 171
+    },
+    "languages:held_out": {
+      "accuracy": 0.0,
+      "n": 165
+    },
+    "languages:seen": {
+      "accuracy": 1.0,
+      "n": 104
+    },
+    "pay:held_out": {
+      "accuracy": 0.1814,
+      "n": 204
+    },
+    "pay:seen": {
+      "accuracy": 1.0,
+      "n": 151
+    },
+    "remote:held_out": {
+      "accuracy": 0.8252,
+      "n": 143
+    },
+    "remote:seen": {
+      "accuracy": 1.0,
+      "n": 194
+    },
+    "timezone:held_out": {
+      "accuracy": 0.9155,
+      "n": 71
+    },
+    "timezone:seen": {
+      "accuracy": 1.0,
+      "n": 154
+    },
+    "visa_sponsorship:held_out": {
+      "accuracy": 0.7846,
+      "n": 65
+    },
+    "visa_sponsorship:seen": {
+      "accuracy": 1.0,
+      "n": 66
+    }
+  },
+  "errors": {},
+  "failures": [
+    {
+      "id": "test-00000",
+      "field": "pay",
+      "gold": {
+        "min": 11600.0,
+        "max": 12000.0,
+        "currency": "USD",
+        "period": "month"
+      },
+      "pred": null
+    },
+    {
+      "id": "test-00000",
+      "field": "eligibility",
+      "gold": {
+        "regions": [],
+        "countries": [
+          "MX"
+        ],
+        "excluded_countries": [],
+        "preferred_countries": []
+      },
+      "pred": {
+        "regions": [],
+        "countries": [],
+        "excluded_countries": [],
+        "preferred_countries": []
+      }
+    },
+    {
+      "id": "test-00001",
+      "field": "pay",
+      "gold": {
+        "min": null,
+        "max": 130000.0,
+        "currency": "USD",
+        "period": "year"
+      },
+      "pred": {
+        "min": 130000.0,
+        "max": 130000.0,
+        "currency": "USD",
+        "period": "year"
+      }
+    },
+    {
+      "id": "test-00001",
+      "field": "employment_type",
+      "gold": "freelance",
+      "pred": null
+    },
+    {
+      "id": "test-00002",
+      "field": "pay",
+      "gold": {
+        "min": 220.0,
+        "max": 250.0,
+        "currency": "EUR",
+        "period": "day"
+      },
+      "pred": null
+    },
+    {
+      "id": "test-00002",
+      "field": "employment_type",
+      "gold": "freelance",
+      "pred": null
+    },
+    {
+      "id": "test-00003",
+      "field": "eligibility",
+      "gold": {
+        "regions": [],
+        "countries": [
+          "GB"
+        ],
+        "excluded_countries": [],
+        "preferred_countries": []
+      },
+      "pred": {
+        "regions": [],
+        "countries": [],
+        "excluded_countries": [],
+        "preferred_countries": []
+      }
+    },
+    {
+      "id": "test-00004",
+      "field": "pay",
+      "gold": {
+        "min": 13400.0,
+        "max": 14300.0,
+        "currency": "EUR",
+        "period": "month"
+      },
+      "pred": null
+    },
+    {
+      "id": "test-00004",
+      "field": "remote",
+      "gold": "hybrid",
+      "pred": "fully_remote"
+    },
+    {
+      "id": "test-00004",
+      "field": "eligibility",
+      "gold": {
+        "regions": [],
+        "countries": [
+          "CA"
+        ],
+        "excluded_countries": [],
+        "preferred_countries": []
+      },
+      "pred": {
+        "regions": [],
+        "countries": [],
+        "excluded_countries": [],
+        "preferred_countries": []
+      }
+    },
+    {
+      "id": "test-00005",
+      "field": "employment_type",
+      "gold": "freelance",
+      "pred": null
+    },
+    {
+      "id": "test-00006",
+      "field": "pay",
+      "gold": {
+        "min": 1400000.0,
+        "max": 1400000.0,
+        "currency": "XOF",
+        "period": "month"
+      },
+      "pred": null
+    },
+    {
+      "id": "test-00006",
+      "field": "eligibility",
+      "gold": {
+        "regions": [],
+        "countries": [
+          "LU"
+        ],
+        "excluded_countries": [],
+        "preferred_countries": []
+      },
+      "pred": {
+        "regions": [],
+        "countries": [],
+        "excluded_countries": [],
+        "preferred_countries": []
+      }
+    },
+    {
+      "id": "test-00007",
+      "field": "employment_type",
+      "gold": "contract",
+      "pred": null
+    },
+    {
+      "id": "test-00007",
+      "field": "remote",
+      "gold": "hybrid",
+      "pred": "fully_remote"
+    },
+    {
+      "id": "test-00007",
+      "field": "languages",
+      "gold": [
+        "en"
+      ],
+      "pred": []
+    },
+    {
+      "id": "test-00008",
+      "field": "pay",
+      "gold": {
+        "min": 290.0,
+        "max": null,
+        "currency": "EUR",
+        "period": "day"
+      },
+      "pred": {
+        "min": 290.0,
+        "max": 290.0,
+        "currency": "EUR",
+        "period": "day"
+      }
+    },
+    {
+      "id": "test-00008",
+      "field": "remote",
+      "gold": "hybrid",
+      "pred": "fully_remote"
+    },
+    {
+      "id": "test-00008",
+      "field": "eligibility",
+      "gold": {
+        "regions": [],
+        "countries": [
+          "DE",
+          "NL"
+        ],
+        "excluded_countries": [],
+        "preferred_countries": []
+      },
+      "pred": {
+        "regions": [],
+        "countries": [],
+        "excluded_countries": [],
+        "preferred_countries": []
+      }
+    },
+    {
+      "id": "test-00010",
+      "field": "pay",
+      "gold": {
+        "min": 60000.0,
+        "max": 60000.0,
+        "currency": "USD",
+        "period": "year"
+      },
+      "pred": null
+    },
+    {
+      "id": "test-00011",
+      "field": "pay",
+      "gold": {
+        "min": 4500.0,
+        "max": 12000.0,
+        "currency": "CAD",
+        "period": "month"
+      },
+      "pred": null
+    },
+    {
+      "id": "test-00011",
+      "field": "eligibility",
+      "gold": {
+        "regions": [],
+        "countries": [
+          "BR",
+          "CH",
+          "NG"
+        ],
+        "excluded_countries": [],
+        "preferred_countries": []
+      },
+      "pred": {
+        "regions": [],
+        "countries": [],
+        "excluded_countries": [],
+        "preferred_countries": []
+      }
+    },
+    {
+      "id": "test-00011",
+      "field": "languages",
+      "gold": [
+        "en"
+      ],
+      "pred": []
+    },
+    {
+      "id": "test-00012",
+      "field": "pay",
+      "gold": {
+        "min": 31000.0,
+        "max": 42000.0,
+        "currency": "EUR",
+        "period": "year"
+      },
+      "pred": null
+    },
+    {
+      "id": "test-00012",
+      "field": "employment_type",
+      "gold": "freelance",
+      "pred": null
+    }
+  ]
+}

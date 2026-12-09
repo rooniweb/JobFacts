@@ -88,3 +88,13 @@ def test_samples_and_evaluations(client):
 def test_index_served(client):
     r = client.get("/")
     assert r.status_code == 200 and "JobFacts" in r.text
+
+
+def test_serverless_hosts_use_tmp_for_sqlite(monkeypatch):
+    from jobfacts.store import default_db_path
+
+    monkeypatch.delenv("AWS_LAMBDA_FUNCTION_NAME", raising=False)
+    monkeypatch.setenv("VERCEL", "1")
+    assert default_db_path() == "/tmp/jobfacts.db"
+    monkeypatch.delenv("VERCEL")
+    assert default_db_path().endswith("data/jobfacts.db")

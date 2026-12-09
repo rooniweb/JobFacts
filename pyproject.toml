@@ -18,6 +18,10 @@ include = ["jobfacts*"]
 [tool.setuptools.package-data]
 jobfacts = ["data/*.json", "web/*"]
 
+[tool.vercel]
+# Vercel looks for the FastAPI instance `app` in jobfacts/api/app.py (zero-config Python runtime).
+entrypoint = "jobfacts.api.app:app"
+
 [tool.ruff]
 line-length = 120
 target-version = "py311"

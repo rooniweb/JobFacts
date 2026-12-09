@@ -169,7 +169,8 @@ Errors: `422` invalid input, `503` engine not configured, `502` engine failure (
 
 - `docker compose up` locally (rules + API engines).
 - Fine-tuned engine: GPU host or Colab for evaluation; for a public demo the adapter can be merged and served through any OpenAI-compatible server (vLLM, Ollama), which the `api` engine already supports.
-- Any container host (Hugging Face Spaces Docker, Render, Fly.io, Cloud Run) for the rules/API demo.
+- **Vercel** (Python runtime, zero-config): entrypoint declared in `pyproject.toml` (`[tool.vercel]`), SQLite in `/tmp` (ephemeral), `.vercelignore` trims the bundle. Rules and API engines only.
+- Any container host (Hugging Face Spaces Docker, Render, Fly.io, Cloud Run) with the Dockerfile.
 
 ## 11. Risks
 

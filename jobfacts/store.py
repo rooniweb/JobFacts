@@ -60,9 +60,20 @@ def sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def default_db_path() -> str:
+    """Repository data/ folder locally; /tmp on serverless hosts, whose code folder is read-only.
+
+    On Vercel the SQLite file is ephemeral (per instance, reset on each deployment): fine for the
+    demo, which stores nothing by default. A real deployment would point JOBFACTS_DB elsewhere.
+    """
+    if os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"):
+        return "/tmp/jobfacts.db"
+    return str(Path(__file__).resolve().parent.parent / "data" / "jobfacts.db")
+
+
 class Store:
     def __init__(self, path: str | None = None):
-        self.path = path or os.getenv("JOBFACTS_DB", str(Path(__file__).resolve().parent.parent / "data" / "jobfacts.db"))
+        self.path = path or os.getenv("JOBFACTS_DB") or default_db_path()
         if self.path != ":memory:":
             Path(self.path).parent.mkdir(parents=True, exist_ok=True)
         self.conn = sqlite3.connect(self.path, check_same_thread=False)

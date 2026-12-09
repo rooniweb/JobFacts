@@ -1,0 +1,12 @@
+# Not needed at runtime on Vercel (keeps the function bundle small)
+notebooks/
+tests/
+docs/
+scripts/
+.github/
+Dockerfile
+docker-compose.yml
+results/predictions_*.jsonl
+data/synth-v1/train*.jsonl
+data/synth-v1/test_chat.jsonl
+*.db

@@ -4,6 +4,7 @@
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/rooniweb/jobfacts/blob/main/notebooks/finetune_qlora.ipynb)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Frooniweb%2Fjobfacts&project-name=jobfacts)
 
 Remote job boards promise candidates two things up front: **how much a role pays** and **who is allowed to apply**. In listings, that information is free text written a hundred different ways — `$6,000–$9,500 per month`, `120 k€ brut annuel`, `Remote – Worldwide, US preferred`, `anywhere except Russia and Iran`, `CET ± 2 h`.
 
@@ -86,6 +87,15 @@ python scripts/make_dataset.py      # deterministic, < 1 s
 pytest                              # 69 tests
 uvicorn jobfacts.api.app:app --reload
 ```
+
+### Deploy on Vercel
+
+The service runs on Vercel's Python runtime with no configuration file: `pyproject.toml` points Vercel to the FastAPI app (`[tool.vercel] entrypoint = "jobfacts.api.app:app"`), the static UI is served from the same app, and `.vercelignore` keeps the notebook, tests and docs out of the function bundle.
+
+1. Click **Deploy with Vercel** above (or *Add New → Project → Import* `rooniweb/jobfacts`). No build command or output directory to set.
+2. Optional environment variables: `LLM_API_MODEL`, `LLM_API_KEY`, `LLM_API_PRICE_IN`, `LLM_API_PRICE_OUT` to enable the API engine; `ADMIN_TOKEN` for the admin endpoints.
+
+On Vercel, SQLite lives in `/tmp` (per instance, reset on each deployment). That suits the demo, which stores nothing by default; a real deployment would set `JOBFACTS_DB` to persistent storage. The local QLoRA engine needs a GPU host and is not enabled there; serve the merged model through an OpenAI-compatible server and the `api` engine can call it.
 
 The rules engine works out of the box. To enable the others, copy `.env.example` to `.env`:
 

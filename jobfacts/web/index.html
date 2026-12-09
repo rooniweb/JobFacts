@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0A1020">
+  <title>JobFacts — pay & eligibility extraction</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">JobFacts <span class="brand-sub">pay & eligibility extraction</span></div>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button role="tab" id="tab-extract" aria-controls="panel-extract" data-tab="extract">Extract</button>
+      <button role="tab" id="tab-compare" aria-controls="panel-compare" data-tab="compare">Compare</button>
+      <button role="tab" id="tab-evaluation" aria-controls="panel-evaluation" data-tab="evaluation">Evaluation</button>
+    </nav>
+    <div class="top-right">
+      <span id="status-dot" class="dot" title="Service status"></span>
+      <button id="theme-toggle" class="ghost small" aria-label="Toggle light/dark theme">Theme</button>
+    </div>
+  </header>
+
+  <div id="banner" class="banner" hidden>
+    <span>Service unavailable.</span> <button id="retry" class="ghost small">Retry</button>
+  </div>
+
+  <main>
+    <!-- Extract -->
+    <section id="panel-extract" role="tabpanel" aria-labelledby="tab-extract" class="grid">
+      <div class="card">
+        <label for="listing" class="label">Job listing</label>
+        <textarea id="listing" spellcheck="false" placeholder="Paste a job listing (50 – 20 000 characters)"></textarea>
+        <div class="row between">
+          <span id="counter" class="muted small">0 / 20 000</span>
+          <span id="counter-help" class="small danger-text" hidden></span>
+        </div>
+        <div class="label mt">Fictional samples</div>
+        <div id="samples" class="chips"></div>
+        <div class="row mt gap">
+          <label for="engine" class="label inline">Engine</label>
+          <select id="engine"></select>
+          <button id="extract-btn" class="primary" disabled>Extract</button>
+        </div>
+        <p class="muted small mt">Personal data (e-mails, phone numbers, profile links) is redacted before any model sees the text. Nothing is stored unless the API is called with <code>store: true</code>.</p>
+      </div>
+
+      <div class="card" id="result-card">
+        <div id="result-empty" class="muted">Run an extraction to see the fact sheet.</div>
+        <div id="result" hidden>
+          <div class="row between">
+            <h2 class="card-title">Fact sheet</h2>
+            <span id="meta" class="muted small"></span>
+          </div>
+          <div class="verdict-box">
+            <label for="country" class="label inline">Can someone in</label>
+            <select id="country"></select>
+            <span class="label inline">apply?</span>
+            <span id="verdict" class="verdict">—</span>
+          </div>
+          <dl id="facts" class="facts"></dl>
+          <details class="mt">
+            <summary>Raw JSON</summary>
+            <button id="copy-json" class="ghost small mt">Copy</button>
+            <pre id="raw-json"></pre>
+          </details>
+        </div>
+        <div id="result-error" class="error-card" hidden></div>
+      </div>
+    </section>
+
+    <!-- Compare -->
+    <section id="panel-compare" role="tabpanel" aria-labelledby="tab-compare" hidden>
+      <div class="card">
+        <p class="muted">Runs every selected engine on the listing from the Extract tab.</p>
+        <div id="compare-engines" class="row gap wrap"></div>
+        <button id="compare-btn" class="primary mt" disabled>Compare</button>
+      </div>
+      <div id="compare-out" class="compare-grid"></div>
+    </section>
+
+    <!-- Evaluation -->
+    <section id="panel-evaluation" role="tabpanel" aria-labelledby="tab-evaluation" hidden>
+      <div class="card">
+        <h2 class="card-title">Measured results</h2>
+        <p class="muted small">Held-out synthetic test set. Only measured runs are shown; nothing is estimated.</p>
+        <div class="table-wrap"><table id="eval-table"></table></div>
+        <div id="not-measured" class="muted small mt"></div>
+      </div>
+      <div class="card" id="eval-detail" hidden></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

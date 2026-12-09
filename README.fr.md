@@ -2,6 +2,8 @@
 
 *Version complète en anglais : [README.md](README.md).*
 
+**Démo en ligne : [jobfacts.vercel.app](https://jobfacts.vercel.app)**
+
 JobFacts transforme une offre d'emploi en télétravail, écrite en texte libre, en une **fiche de faits validée** : salaire (tel qu'écrit et converti en dollars par an), type de contrat, mode de travail, pays éligibles, exclus ou privilégiés, fuseau horaire, séniorité, langues exigées, parrainage de visa. Il répond à la question du candidat : **« puis-je postuler depuis le Sénégal ? »**
 
 ## La question posée

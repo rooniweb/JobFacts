@@ -6,6 +6,8 @@
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Frooniweb%2Fjobfacts&project-name=jobfacts)
 
+**Live demo: [jobfacts.vercel.app](https://jobfacts.vercel.app)** (rules engine; API docs at [/docs](https://jobfacts.vercel.app/docs))
+
 Remote job boards promise candidates two things up front: **how much a role pays** and **who is allowed to apply**. In listings, that information is free text written a hundred different ways — `$6,000–$9,500 per month`, `120 k€ brut annuel`, `Remote – Worldwide, US preferred`, `anywhere except Russia and Iran`, `CET ± 2 h`.
 
 JobFacts turns a raw listing into a **validated, normalised fact sheet** — pay (as written and in annual USD), contract type, remote policy, eligible / excluded / preferred countries, timezone window, seniority, required languages, visa sponsorship — and answers the candidate's question: **"can someone in Senegal apply?"**

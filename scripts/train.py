@@ -1,7 +1,9 @@
 """QLoRA fine-tuning of a small instruct model on the synthetic training split.
 
 Runs on a single free Colab T4 (16 GB). The loss is computed on the assistant JSON only:
-prompt tokens are masked with -100.
+prompt tokens are masked with -100. Micro-batches of 1 with 16 accumulation steps: with a
+150k-token vocabulary, the logits of a batch of 4 sequences need more than 2 GB and push a T4
+into out-of-memory retries that make training about 20 times slower.
 
     python scripts/train.py --base-model Qwen/Qwen2.5-1.5B-Instruct --out adapters/jobfacts-lora-v1
 """
@@ -61,8 +63,8 @@ def main() -> None:
     ap.add_argument("--out", default="adapters/jobfacts-lora-v1")
     ap.add_argument("--epochs", type=float, default=2)
     ap.add_argument("--lr", type=float, default=2e-4)
-    ap.add_argument("--batch", type=int, default=4)
-    ap.add_argument("--grad-accum", type=int, default=4)
+    ap.add_argument("--batch", type=int, default=1)
+    ap.add_argument("--grad-accum", type=int, default=16)
     ap.add_argument("--max-len", type=int, default=1024)
     ap.add_argument("--rank", type=int, default=16)
     ap.add_argument("--limit", type=int, default=0, help="use only the first N training examples")

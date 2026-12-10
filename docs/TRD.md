@@ -115,9 +115,9 @@ Configuration through environment variables (see `.env.example`): `LLM_API_BASE_
 |---|---|
 | Quantisation | 4-bit NF4, double quantisation, bfloat16/float16 compute |
 | LoRA | r = 16, alpha = 32, dropout = 0.05, all linear projections |
-| Epochs | 2 |
+| Epochs | 1 on the first 1,200 training listings (free T4 time budget); 2 on the full split when a larger GPU is available |
 | Learning rate | 2e-4, cosine, warm-up 3 % |
-| Batch | 4 × grad. accumulation 4 |
+| Batch | 1 × grad. accumulation 16 (logits of a 150k-token vocabulary do not fit a T4 at batch 4) |
 | Max length | 1,024 tokens |
 | Loss | on the assistant JSON only (prompt tokens masked) |
 

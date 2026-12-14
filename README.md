@@ -50,41 +50,15 @@ That gap — every new phrasing needs a new rule — is the problem a learned ex
 
 ## How it works
 
-```mermaid
-flowchart LR
-    L["Raw job listing<br/>EN / FR free text"] --> PII["PII redaction<br/>emails · phones · profile links"]
-    PII --> ENG{"Extraction engine"}
-    ENG --> R["Rules<br/>rules-v1"]
-    ENG --> A["LLM via API<br/>JSON-schema output"]
-    ENG --> Q["Qwen2.5-1.5B<br/>+ QLoRA adapter"]
-    ENG --> H["Hybrid router<br/>QLoRA first, API fallback<br/>on invalid JSON or low confidence"]
-    R --> RF["RawFacts<br/>shared Pydantic contract"]
-    A --> RF
-    Q --> RF
-    H --> RF
-    RF --> N["Deterministic normalisation<br/>FX · annual USD · regions to countries"]
-    N --> V["Eligibility verdict<br/>can someone in country X apply?"]
-    V --> OUT["FastAPI service + web demo<br/>/api/extract · /api/compare · /api/eligibility"]
-```
+![JobFacts architecture](docs/architecture-diagram.svg)
+
+<sub>Editable source: open <code>docs/architecture-diagram.excalidraw</code> on <a href="https://excalidraw.com">excalidraw.com</a>.</sub>
 
 - **The model extracts, code normalises.** Engines copy facts as written (`6000`, `9500`, `USD`, `month`, `["WORLDWIDE"]`). Currency conversion, annualisation and region expansion are deterministic Python ([`normalize.py`](jobfacts/normalize.py)), so the learning task stays small, errors are attributable, and FX rates or region tables change without retraining.
 - **One prompt everywhere.** The API engine, the training data and local inference share the same instructions ([`prompts.py`](jobfacts/prompts.py)), so engines are swappable and the comparison is fair.
 - **Strict output contract.** Every engine's output is validated against the same schema ([`schema.py`](jobfacts/schema.py)); the API engine requests JSON-schema output and falls back to JSON mode on servers that lack it.
 - **Hybrid router.** The fine-tuned model answers by default; the API is called only when the small model returns invalid JSON or its mean token probability is below a threshold ([`hybrid.py`](jobfacts/extractors/hybrid.py)).
 - **Same evaluation for all engines.** [`evaluation.py`](jobfacts/evaluation.py): valid-JSON rate, per-field accuracy, annual-USD pay accuracy, eligibility F1, eligibility-verdict accuracy, all-fields-correct rate, p50/p95 latency, cost per 1,000 listings, and a seen-vs-held-out breakdown.
-
-### Data, training and evaluation
-
-```mermaid
-flowchart LR
-    S["synth.py<br/>synthetic listings with exact labels"] --> D[("synth-v1<br/>train / test split<br/>held-out phrasings")]
-    D --> T["Colab T4 notebook<br/>QLoRA · 4-bit NF4 · LoRA r=16"]
-    T --> AD["LoRA adapter"]
-    AD --> E["Engines<br/>rules · API · QLoRA · hybrid"]
-    D --> EV["evaluate.py<br/>same metrics for every engine"]
-    E --> EV
-    EV --> RES[("results/<br/>per-engine reports + comparison table")]
-```
 
 ### Fine-tuning
 

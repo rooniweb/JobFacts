@@ -23,6 +23,13 @@ Build order chosen so that each step is testable before the next one depends on 
 | 17 | Measured comparison | 7, 9, 16 | README results table | only measured numbers published |
 | 18 | M3 — real listings | 6 | `scripts/annotate_local.py` (local only) | ≥ 100 human-checked real listings, kept off the repository |
 
+## Status (December 2026)
+
+- Steps 1–15: done; CI runs ruff, the dataset reproducibility check, `pytest` (92 tests), the gold self-check and the rules baseline on every push.
+- Step 16: training script and notebook ready; the Colab run that writes `results/report_local.json` has not been committed yet.
+- Step 17: only the rules row is measured and published; the model rows stay *not measured yet*.
+- Step 18: not started.
+
 ## Definition of done for every step
 
 - Code typed and linted (`ruff`).

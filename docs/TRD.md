@@ -145,21 +145,24 @@ Reports are JSON files in `results/` with dataset version, engine, model id and 
 | Method & path | Body | Response |
 |---|---|---|
 | `GET /api/health` | — | `{status, version}` |
-| `GET /api/engines` | — | `[{name, available, reason}]` |
+| `GET /api/engines` | — | `[{name, available, reason, model}]` |
 | `POST /api/extract` | `{text, engine, store?: false}` | `{facts, engine, served_by, model, latency_ms, fallback, confidence, redactions, listing_hash}` |
 | `POST /api/compare` | `{text, engines?: [...]}` | `{results: [extract-response or error]}` |
-| `POST /api/eligibility` | `{facts, country}` | `{verdict}` |
-| `GET /api/evaluations` | — | list of committed reports |
-| `GET /api/samples` | — | fictional sample listings with gold labels |
-| `POST /api/feedback` | `{listing_hash, field, predicted, correct}` | `{id}` |
+| `POST /api/eligibility` | `{facts, country}` — `facts` validated against `RawFacts`, `country` two letters | `{country, verdict}` |
+| `GET /api/evaluations` | — | `{reports, not_measured}` — committed reports (failure examples removed) and engines never measured |
+| `GET /api/samples` | — | up to 10 fictional sample listings with gold labels |
+| `POST /api/feedback` | `{listing_hash, field, predicted, correct}` — `correct` must match the field's type | `{id}` |
+| `GET /api/meta` | — | `{dataset, fields}` |
 | `GET /api/admin/feedback` | bearer `ADMIN_TOKEN` | stored corrections |
 | `DELETE /api/admin/listings/{sha256}` | bearer `ADMIN_TOKEN` | `{deleted}` — erasure request |
 
-Errors: `422` invalid input, `503` engine not configured, `502` engine failure (body names the engine and the failure).
+Errors: `422` invalid input (including facts that do not match the schema; the body names the offending fields), `503` engine not configured, `502` engine failure (body names the engine and the failure). Malformed input never produces a `500`.
 
 ## 9. Security
 
 - Input size limit (20,000 characters).
+- Every request body is validated by Pydantic before use; malformed facts or codes are rejected with `422` instead of raising an unhandled exception.
+- Model output gets the same treatment: a wrong type, including a scalar or an object where the schema expects a list, is a `schema` error (hybrid falls back on it), never an unhandled `TypeError`.
 - No HTML from the model is ever rendered (UI uses `textContent`).
 - API keys only from environment, never logged.
 - Redaction before every model call; redaction counts returned, redacted values never stored.

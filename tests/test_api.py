@@ -73,6 +73,7 @@ def test_eligibility_with_nothing_stated_is_unknown(client):
     ({"eligibility": "everyone"}, "eligibility"),
     ({"pay": {"min": "a lot"}}, "pay.min"),
     ({"eligibility": {"countries": ["Senegal"]}}, "eligibility.countries"),
+    ({"languages": 1}, "languages"),
 ])
 def test_eligibility_rejects_facts_outside_the_schema(client, facts, where):
     r = client.post("/api/eligibility", json={"facts": facts, "country": "SN"})

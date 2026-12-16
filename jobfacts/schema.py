@@ -61,9 +61,23 @@ class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid", use_enum_values=True)
 
 
-def _upper_codes(values: list[str] | None, length: int) -> list[str]:
+def _as_list(values: Any) -> list:
+    """Empty or null means *not stated*; anything else must be a list.
+
+    A scalar or an object (``1``, ``true``, ``"EU"``, ``{"SN": true}``) would otherwise raise a
+    ``TypeError`` or be iterated character by character or key by key; a ``ValueError`` makes
+    Pydantic report a regular schema violation.
+    """
+    if not values:
+        return []
+    if not isinstance(values, list | tuple | set):
+        raise ValueError(f"expected a list, got {type(values).__name__}")
+    return list(values)
+
+
+def _upper_codes(values: Any, length: int) -> list[str]:
     out: list[str] = []
-    for v in values or []:
+    for v in _as_list(values):
         code = str(v).strip().upper()
         if len(code) != length or not code.isalpha():
             raise ValueError(f"invalid code {v!r}")
@@ -108,7 +122,7 @@ class Eligibility(_Strict):
     @classmethod
     def _regions(cls, v: Any) -> list[str]:
         seen: list[str] = []
-        for r in v or []:
+        for r in _as_list(v):
             r = str(r).strip().upper()
             if r not in seen:
                 seen.append(r)

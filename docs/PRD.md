@@ -150,4 +150,4 @@ Decision rule for the production engine: the cheapest engine whose eligibility a
 | M0 | Docs, schema, normalisation, synthetic data, rules baseline, evaluation harness. |
 | M1 | API and fine-tuned engines, hybrid router, FastAPI service, web demo, Docker, CI. |
 | M2 | Fine-tuning run on Colab, measured comparison published in README. |
-| M3 (next) | Small human-annotated set of real public listings (stored locally only); search and recommendation on top of extracted facts. |
+| M3 (next) | Small human-annotated set of real public listings (stored locally only); search and recommendation on top of extracted facts. First increment done: a deterministic filter by minimum annual pay, country and timezone over fact sheets (library only, [TRD §3](TRD.md)); endpoint, UI and recommendations planned. |

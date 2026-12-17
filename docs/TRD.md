@@ -91,6 +91,16 @@ Normalised output (`JobFacts`) adds `pay_annual_usd {min, max}` and resolved cou
 
 **Pay normalisation:** annual = amount × {hour: 2080, day: 260, week: 52, month: 12, year: 1}; USD via a static rate table in `jobfacts/data/fx_rates.json` (dated, editable, never model-generated).
 
+**Search filter** (`jobfacts/search.py`, first increment of M3 search; library only, not exposed by the API yet). A `SearchFilter` holds optional criteria, validated like any input (`country` two letters, `utc_offset` in [-12, 14], `min_annual_usd` ≥ 0, `tz_tolerance_h` in [0, 12], unknown keys rejected). Each criterion set gives `match`, `no_match` or `unknown`:
+
+| Criterion | `match` | `no_match` | `unknown` |
+|---|---|---|---|
+| `min_annual_usd` | upper annual-USD bound ≥ minimum, or only a lower bound stated and it is ≥ minimum | upper bound < minimum | no pay, currency missing from the FX table, or only a lower bound below the minimum (open-ended range) |
+| `country` | verdict `eligible` or `preferred` | verdict `not_eligible` | verdict `unknown` |
+| `utc_offset` (+ `tz_tolerance_h`, default 0) | distance from the offset to the listing's `[utc_min, utc_max]` ≤ tolerance | distance > tolerance | no timezone stated |
+
+A listing is kept when no criterion is `no_match` and, unless `include_unknown` is set, none is `unknown`. Results keep input order; no ranking yet.
+
 ## 4. Engines
 
 | Engine | Inputs | Output control | Confidence |

@@ -60,6 +60,25 @@ That gap — every new phrasing needs a new rule — is the problem a learned ex
 - **Hybrid router.** The fine-tuned model answers by default; the API is called only when the small model fails, returns invalid JSON or a schema violation, or its mean token probability is below a threshold ([`hybrid.py`](jobfacts/extractors/hybrid.py)).
 - **Same evaluation for all engines.** [`evaluation.py`](jobfacts/evaluation.py): valid-JSON rate, per-field accuracy, annual-USD pay accuracy, eligibility F1, eligibility-verdict accuracy, all-fields-correct rate, p50/p95 latency, cost per 1,000 listings, and a seen-vs-held-out breakdown.
 
+### Search filter (first increment)
+
+Once listings are fact sheets, a candidate's search is plain code ([`search.py`](jobfacts/search.py)): minimum annual pay in USD, *can I apply from this country?*, and a UTC offset with a tolerance in hours. Each criterion answers `match`, `no_match` or `unknown`; a listing that does not state a fact is dropped unless the filter asks to keep it, so *not stated* is never read as a yes. Library only for now: no endpoint or UI yet.
+
+```python
+from jobfacts.extractors import RulesExtractor
+from jobfacts.normalize import normalise
+from jobfacts.search import SearchFilter, check, search
+
+sheet = normalise(RulesExtractor().extract(
+    "Senior Data Engineer — Acme. Location: Remote (worldwide). Full-time. "
+    "Salary: $120k - $150k per year. Fluent English required.").raw)
+
+f = SearchFilter(min_annual_usd=100_000, country="SN", utc_offset=0)
+check(sheet, f)        # {'pay': 'match', 'country': 'match', 'timezone': 'unknown'}
+search([sheet], f)     # [] — the listing states no timezone
+search([sheet], f.model_copy(update={"include_unknown": True}))  # [sheet]
+```
+
 ### Fine-tuning
 
 QLoRA on `Qwen/Qwen2.5-1.5B-Instruct`: 4-bit NF4 with double quantisation, LoRA r = 16 / α = 32 on all attention and MLP projections, micro-batch 1 × 16 accumulation steps, cosine schedule, **loss on the JSON answer only** (prompt tokens masked). The notebook trains 1 epoch on the first 1,200 training listings to fit a free T4; `scripts/train.py` defaults to 2 epochs on the full split for a larger GPU. [`scripts/train.py`](scripts/train.py) · [`scripts/predict_local.py`](scripts/predict_local.py) · [notebook](notebooks/finetune_qlora.ipynb).
@@ -84,7 +103,7 @@ or without Docker:
 ```bash
 pip install -r requirements-dev.txt
 python scripts/make_dataset.py      # deterministic, < 1 s
-pytest                              # 92 tests
+pytest                              # 122 tests
 uvicorn jobfacts.api.app:app --reload
 ```
 
@@ -141,13 +160,13 @@ python scripts/compare.py                    # Markdown table of every report in
 ## Repository layout
 
 ```
-jobfacts/            schema, normalisation, PII redaction, synthetic generator, evaluation, storage
+jobfacts/            schema, normalisation, search filter, PII redaction, synthetic generator, evaluation, storage
   extractors/        rules, OpenAI-compatible API, local QLoRA model, hybrid router
   api/app.py         FastAPI service
   web/               static UI (HTML, CSS, vanilla JS)
 scripts/             make_dataset, evaluate, compare, train, predict_local, colab_finish.sh, dump_reports
 notebooks/           Colab: zero-shot → QLoRA → evaluation → comparison
-tests/               92 tests (schema, normalisation, data, evaluation, engines with mocked HTTP, API)
+tests/               122 tests (schema, normalisation, search filter, data, evaluation, engines with mocked HTTP, API)
 docs/                PRD, TRD, app flow, design system, back-end schema, implementation plan
 ```
 
@@ -158,7 +177,8 @@ docs/                PRD, TRD, app flow, design system, back-end schema, impleme
 - [x] API, local and hybrid engines; FastAPI service; web demo; Docker; CI
 - [ ] Run the notebook on Colab and publish the measured model rows
 - [ ] Human-annotated benchmark of real public listings (stored locally, never committed)
-- [ ] Search and recommendations on top of the extracted facts (filter by pay, country and timezone)
+- [x] Search, first increment: deterministic filter by pay, country and timezone over fact sheets ([`search.py`](jobfacts/search.py), library only)
+- [ ] Search endpoint and UI over stored fact sheets; recommendations
 
 ## Author
 

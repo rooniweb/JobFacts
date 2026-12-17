@@ -22,6 +22,17 @@ Build order chosen so that each step is testable before the next one depends on 
 | 16 | Fine-tuning | 5, 6, 8 | `notebooks/finetune_qlora.ipynb`, `scripts/train.py` | notebook runs on free Colab T4 and writes `results/report_local.json` |
 | 17 | Measured comparison | 7, 9, 16 | README results table | only measured numbers published |
 | 18 | M3 — real listings | 6 | `scripts/annotate_local.py` (local only) | ≥ 100 human-checked real listings, kept off the repository |
+| 19 | M3 — search filter (first increment) | 3 | `jobfacts/search.py` | pay, country and timezone criteria tested (TRD §3); *not stated* never counted as a match |
+| 20 | M3 — search endpoint and UI | 12, 13, 19 | `POST /api/search`, web filter panel | filters stored fact sheets; endpoint and UI tests |
+
+## Status (December 2026)
+
+- Steps 1–15: done; CI runs ruff, the dataset reproducibility check, `pytest` (122 tests), the gold self-check and the rules baseline on every push.
+- Step 16: training script and notebook ready; the Colab run that writes `results/report_local.json` has not been committed yet.
+- Step 17: only the rules row is measured and published; the model rows stay *not measured yet*.
+- Step 18: not started.
+- Step 19: done — `jobfacts/search.py` with 30 tests (`tests/test_search.py`); library only.
+- Step 20: planned, not started.
 
 ## Definition of done for every step
 

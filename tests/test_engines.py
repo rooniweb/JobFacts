@@ -28,7 +28,8 @@ def test_parse_output_accepts_fenced_json():
 
 
 @pytest.mark.parametrize("text,kind", [("no json here", "invalid_json"), ("{not json}", "invalid_json"),
-                                       ('{"remote": "sometimes"}', "schema")])
+                                       ('{"remote": "sometimes"}', "schema"), ('{"languages": 1}', "schema"),
+                                       ('{"eligibility": {"regions": true}}', "schema")])
 def test_parse_output_errors(text, kind):
     with pytest.raises(ExtractionError) as e:
         parse_output(text)
@@ -114,6 +115,11 @@ def test_api_engine_maps_errors():
     eng = ApiLLMExtractor(base_url="https://llm.example/v1", api_key="k", model="m",
                           client=_client(lambda r: _completion("sorry, no json")))
     assert eng.extract("x").error_kind == "invalid_json"
+    # a scalar where the schema expects a list is reported as a schema error (hybrid falls back), not raised
+    eng = ApiLLMExtractor(base_url="https://llm.example/v1", api_key="k", model="m",
+                          client=_client(lambda r: _completion('{"eligibility": {"countries": 5}}')))
+    res = eng.extract("x")
+    assert not res.ok and res.error_kind == "schema"
 
 
 # ---------------------------------------------------------------- local engine (no GPU needed)

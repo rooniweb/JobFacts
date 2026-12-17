@@ -110,7 +110,7 @@ Each feature is listed action by action. **MoSCoW** priority.
 
 ### F7 — API access (Must)
 
-`POST /api/extract`, `POST /api/compare`, `GET /api/engines`, `GET /api/evaluations`, `POST /api/feedback`, `GET /api/health`. Contract in [TRD](TRD.md).
+`POST /api/extract`, `POST /api/compare`, `POST /api/eligibility`, `GET /api/engines`, `GET /api/evaluations`, `GET /api/samples`, `POST /api/feedback`, `GET /api/meta`, `GET /api/health`. Invalid input is answered with an explicit `422`, never a server error. Contract in [TRD](TRD.md).
 
 ## 6. Non-functional requirements
 
@@ -137,8 +137,8 @@ Decision rule for the production engine: the cheapest engine whose eligibility a
 
 ## 8. Acceptance criteria (MVP)
 
-- [ ] `pytest` green in CI.
-- [ ] Rules baseline measured and its report committed.
+- [x] `pytest` green in CI.
+- [x] Rules baseline measured and its report committed (`results/report_rules.json`).
 - [ ] Notebook runs end to end on a free Colab T4 and writes a report in the same format.
 - [ ] `docker compose up` serves the demo; all F1, F2, F4, F6 flows work with the rules engine.
 - [ ] No real personal data in the repository.
@@ -150,4 +150,4 @@ Decision rule for the production engine: the cheapest engine whose eligibility a
 | M0 | Docs, schema, normalisation, synthetic data, rules baseline, evaluation harness. |
 | M1 | API and fine-tuned engines, hybrid router, FastAPI service, web demo, Docker, CI. |
 | M2 | Fine-tuning run on Colab, measured comparison published in README. |
-| M3 (next) | Small human-annotated set of real public listings (stored locally only); search and recommendation on top of extracted facts. |
+| M3 (next) | Small human-annotated set of real public listings (stored locally only); search and recommendation on top of extracted facts. First increment done: a deterministic filter by minimum annual pay, country and timezone over fact sheets (library only, [TRD §3](TRD.md)); endpoint, UI and recommendations planned. |

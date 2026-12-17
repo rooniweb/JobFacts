@@ -63,6 +63,30 @@ def test_eligibility_endpoint(client):
     assert client.post("/api/eligibility", json={"facts": facts, "country": "sn"}).json()["verdict"] == "eligible"
 
 
+def test_eligibility_with_nothing_stated_is_unknown(client):
+    r = client.post("/api/eligibility", json={"facts": {}, "country": "SN"})
+    assert r.status_code == 200 and r.json() == {"country": "SN", "verdict": "unknown"}
+
+
+@pytest.mark.parametrize("facts,where", [
+    ({"eligibility": {"regions": ["MARS"]}}, "eligibility.regions.0"),
+    ({"eligibility": "everyone"}, "eligibility"),
+    ({"pay": {"min": "a lot"}}, "pay.min"),
+    ({"eligibility": {"countries": ["Senegal"]}}, "eligibility.countries"),
+    ({"languages": 1}, "languages"),
+])
+def test_eligibility_rejects_facts_outside_the_schema(client, facts, where):
+    r = client.post("/api/eligibility", json={"facts": facts, "country": "SN"})
+    assert r.status_code == 422  # client error, not a 500
+    assert where in r.json()["detail"]
+
+
+@pytest.mark.parametrize("country", ["S1", "1N", "s-", "SEN", "S"])
+def test_eligibility_rejects_malformed_country(client, country):
+    r = client.post("/api/eligibility", json={"facts": {}, "country": country})
+    assert r.status_code == 422
+
+
 def test_feedback_and_admin_erasure(client):
     h = client.post("/api/extract", json={"text": LISTING, "engine": "rules", "store": True}).json()["listing_hash"]
     assert client.post("/api/feedback", json={"listing_hash": h, "field": "remote", "predicted": None,

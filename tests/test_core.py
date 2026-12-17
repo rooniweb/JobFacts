@@ -35,10 +35,23 @@ def test_codes_are_normalised_and_deduplicated():
     {"eligibility": {"countries": ["France"]}},
     {"remote": "sometimes"},
     {"unexpected_field": 1},
+    # a scalar or an object where a list is expected is a schema violation, not a TypeError
+    {"languages": 1},
+    {"languages": "en"},
+    {"eligibility": {"regions": True}},
+    {"eligibility": {"regions": "WORLDWIDE"}},
+    {"eligibility": {"countries": 5}},
+    {"eligibility": {"excluded_countries": {"RU": True}}},
 ])
 def test_invalid_outputs_are_rejected(bad):
     with pytest.raises(ValidationError):
         RawFacts.model_validate(bad)
+
+
+@pytest.mark.parametrize("empty", [None, [], ""])
+def test_null_or_empty_lists_mean_not_stated(empty):
+    f = facts(eligibility={"regions": empty, "countries": empty}, languages=empty)
+    assert f.eligibility.regions == [] and f.eligibility.countries == [] and f.languages == []
 
 
 def test_empty_pay_object_becomes_null():

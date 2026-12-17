@@ -12,7 +12,7 @@ from typing import Any
 from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 from jobfacts import __version__, dataset, synth
 from jobfacts.extractors import ENGINE_ORDER, Extraction, get_engines
@@ -53,7 +53,7 @@ class CompareRequest(BaseModel):
 
 class EligibilityRequest(BaseModel):
     facts: dict[str, Any]
-    country: str = Field(min_length=2, max_length=2)
+    country: str = Field(min_length=2, max_length=2, pattern=r"^[A-Za-z]{2}$")
 
 
 class FeedbackRequest(BaseModel):
@@ -132,7 +132,12 @@ def compare(req: CompareRequest) -> dict:
 
 @app.post("/api/eligibility")
 def eligibility(req: EligibilityRequest) -> dict:
-    raw = RawFacts.model_validate({k: req.facts.get(k) for k in FIELDS if k in req.facts})
+    try:
+        raw = RawFacts.model_validate({k: req.facts.get(k) for k in FIELDS if k in req.facts})
+    except ValidationError as e:
+        # Malformed facts are a client error (422), not a server failure.
+        where = sorted({".".join(str(p) for p in err["loc"]) for err in e.errors()})
+        raise HTTPException(422, f"facts do not match the schema: {', '.join(where)}") from e
     return {"country": req.country.upper(), "verdict": verdict(raw, req.country)}
 
 
